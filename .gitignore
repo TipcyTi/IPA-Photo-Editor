@@ -9,10 +9,9 @@ DerivedData/
 *.dSYM/
 
 # Fetched third-party model. Never commit weights; models.lock.json pins them.
-Resources/LaMa.mlpackage/
-Resources/LaMa.mlpackage.zip
+Mend/Resources/LaMa.mlpackage/
+Mend/Resources/LaMa.mlpackage.zip
 
 # Local Xcode state
 .DS_Store
 xcuserdata/
-

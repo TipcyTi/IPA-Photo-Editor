@@ -4,7 +4,7 @@ set -euo pipefail
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 cd "$ROOT"
 
-MODEL="$ROOT/Resources/LaMa.mlpackage"
+MODEL="$ROOT/Mend/Resources/LaMa.mlpackage"
 WORK="$ROOT/build/model-download"
 ARCHIVE="$WORK/LaMa.mlpackage.zip"
 URL="$(python3 Scripts/model_lock.py github-url)"
@@ -29,10 +29,9 @@ if [[ ! -d "$MODEL" ]]; then
     echo "LaMa.mlpackage was not found in the downloaded archive" >&2
     exit 1
   fi
-  mkdir -p "$ROOT/Resources"
+  mkdir -p "$ROOT/Mend/Resources"
   rm -rf "$MODEL"
   mv "$PACKAGE" "$MODEL"
 fi
 
-python3 Scripts/model_lock.py directory "$ROOT/Resources"
-
+python3 Scripts/model_lock.py directory "$ROOT/Mend/Resources"

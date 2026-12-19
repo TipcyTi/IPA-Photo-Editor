@@ -57,7 +57,9 @@ final class InpaintProcessorTests: XCTestCase {
                 XCTAssertLessThanOrEqual(Int(image.pixels[p]), 210)
             }
         }
-        XCTAssertGreaterThan(fullyCovered, 1000)
+        // A 24 px diameter dab at this resolution has roughly 450 pixels;
+        // boundary pixels are anti-aliased and counted separately below.
+        XCTAssertGreaterThan(fullyCovered, 350)
         XCTAssertGreaterThan(partiallyCovered, 0)
         XCTAssertEqual(image.pixels.count, w * h * 4)
     }
@@ -169,4 +171,3 @@ final class InpaintProcessorTests: XCTestCase {
         XCTAssertEqual(InpaintProcessor.rebuild(original: original, edits: [a, b], count: 0), original)
     }
 }
-

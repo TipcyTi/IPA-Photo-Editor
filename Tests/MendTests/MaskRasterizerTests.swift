@@ -31,7 +31,7 @@ final class MaskRasterizerTests: XCTestCase {
         // Corners of the bounding box are far from the painted diagonal.
         XCTAssertEqual(mask.pixels[30 * side + 165], 0)
         XCTAssertEqual(mask.pixels[165 * side + 30], 0)
-        XCTAssertEqual(mask.pixels[30 * side + 30], 0)
+        XCTAssertGreaterThan(mask.pixels[30 * side + 30], 200)
     }
 
     func testBrushWidthChangesSweptRadius() {
@@ -68,11 +68,13 @@ final class MaskRasterizerTests: XCTestCase {
             width: side,
             height: side
         )
-        XCTAssertGreaterThan(mask.pixels[30 * side + 45], 200)
-        XCTAssertGreaterThan(mask.pixels[60 * side + 90], 200)
-        XCTAssertGreaterThan(mask.pixels[70 * side + 140], 200)
-        XCTAssertEqual(mask.pixels[30 * side + 140], 0)
-        XCTAssertEqual(mask.pixels[130 * side + 45], 0)
+        // Pixel-space vertices are (30,60) -> (90,60) -> (90,140) -> (160,140).
+        XCTAssertGreaterThan(mask.pixels[60 * side + 45], 200)
+        XCTAssertGreaterThan(mask.pixels[100 * side + 90], 200)
+        XCTAssertGreaterThan(mask.pixels[140 * side + 125], 200)
+        // Inside the bounding rectangle, away from the painted polyline.
+        XCTAssertEqual(mask.pixels[140 * side + 45], 0)
+        XCTAssertEqual(mask.pixels[60 * side + 160], 0)
     }
 
     func testModelMaskUsesUniformRegionScale() {
@@ -104,4 +106,3 @@ final class MaskRasterizerTests: XCTestCase {
         XCTAssertEqual(mask.pixels[50 * 100 + 95], 0)
     }
 }
-

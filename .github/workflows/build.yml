@@ -49,6 +49,9 @@ jobs:
       - name: Run editor unit tests and real LaMa Core ML inference
         run: bash Scripts/run_simulator_tests.sh
 
+      - name: Run simulator UI flow and export screenshots
+        run: bash Scripts/run_ui_tests.sh
+
       - name: Build unsigned arm64 IPA and verify contents
         run: bash Scripts/build_ipa.sh
 
@@ -69,6 +72,7 @@ jobs:
             dist/SHA256SUMS
             dist/BUILD_INFO.txt
             build/verification/ipa-report.txt
+            build/ui-attachments/
           if-no-files-found: error
           retention-days: 30
 
@@ -97,4 +101,3 @@ jobs:
               --notes-file .github/RELEASE_NOTES.md \
               --verify-tag
           fi
-
