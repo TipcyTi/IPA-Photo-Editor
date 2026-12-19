@@ -1,6 +1,7 @@
 import CoreGraphics
 import Foundation
 import PhotosUI
+import SwiftUI
 import UIKit
 
 struct EditorAlert: Identifiable, Equatable {
@@ -255,4 +256,3 @@ extension EditorViewModel {
     }
 }
 #endif
-
