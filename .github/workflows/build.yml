@@ -1,0 +1,100 @@
+name: Build MEND IPA
+
+on:
+  workflow_dispatch:
+  push:
+    tags:
+      - "v*"
+
+permissions:
+  contents: write
+
+concurrency:
+  group: mend-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build-unsigned-ipa:
+    name: Test, build and package on free macOS runner
+    runs-on: macos-15
+    timeout-minutes: 55
+    steps:
+      - name: Checkout source (no signing assets)
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 1
+
+      - name: Report Xcode and Simulator toolchain
+        run: |
+          xcode-select -p
+          xcodebuild -version
+          swift --version
+          xcrun simctl list runtimes
+
+      - name: Fetch pinned GitHub LaMa Core ML model and verify hashes
+        run: bash Scripts/fetch_model.sh
+
+      - name: Generate Xcode project with XcodeGen
+        run: |
+          if ! command -v xcodegen >/dev/null 2>&1; then
+            HOMEBREW_NO_AUTO_UPDATE=1 HOMEBREW_NO_INSTALL_CLEANUP=1 brew install xcodegen
+          fi
+          xcodegen --version
+          xcodegen generate
+          test -d Mend.xcodeproj
+
+      - name: Audit offline runtime surface
+        run: bash Scripts/check_offline.sh
+
+      - name: Run editor unit tests and real LaMa Core ML inference
+        run: bash Scripts/run_simulator_tests.sh
+
+      - name: Build unsigned arm64 IPA and verify contents
+        run: bash Scripts/build_ipa.sh
+
+      - name: Show final report
+        run: |
+          cat build/verification/ipa-report.txt
+          echo
+          cat dist/BUILD_INFO.txt
+          echo
+          ls -lh dist/Mend-unsigned.ipa
+
+      - name: Upload unsigned IPA and verification report
+        uses: actions/upload-artifact@v4
+        with:
+          name: MEND-unsigned-ipa-${{ github.sha }}
+          path: |
+            dist/Mend-unsigned.ipa
+            dist/SHA256SUMS
+            dist/BUILD_INFO.txt
+            build/verification/ipa-report.txt
+          if-no-files-found: error
+          retention-days: 30
+
+      - name: Keep test result bundle when tests fail
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: MEND-test-results-${{ github.run_id }}
+          path: build/TestResults.xcresult
+          if-no-files-found: ignore
+          retention-days: 7
+
+      - name: Publish versioned GitHub Release (tag builds only)
+        if: startsWith(github.ref, 'refs/tags/v')
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          tag="${GITHUB_REF_NAME}"
+          assets=(dist/Mend-unsigned.ipa dist/SHA256SUMS dist/BUILD_INFO.txt)
+          if gh release view "$tag" >/dev/null 2>&1; then
+            gh release upload "$tag" "${assets[@]}" --clobber
+          else
+            gh release create "$tag" "${assets[@]}" \
+              --title "MEND ${tag#v}" \
+              --notes-file .github/RELEASE_NOTES.md \
+              --verify-tag
+          fi
+

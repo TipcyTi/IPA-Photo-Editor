@@ -1,0 +1,43 @@
+{
+  "schema": 1,
+  "model": {
+    "name": "LaMa",
+    "task": "Resolution-robust large-mask image inpainting",
+    "upstream_research": "https://github.com/advimman/lama",
+    "upstream_research_commit": "786f5936b27fb3dacd2b1ad799e4de968ea697e7",
+    "coreml_conversion": "https://huggingface.co/mlboydaisuke/LaMa-CoreML",
+    "coreml_revision": "5ed76e3799ab4cad31381750d29880c267477e18",
+    "converter_credit": "john-rocky (Daisuke Majima) / CoreML-Models",
+    "github_download": "https://github.com/VaderChen/LaMa-CoreML/releases/download/lama-5ed76e3/LaMa.mlpackage.zip",
+    "github_backup_release": "https://github.com/VaderChen/LaMa-CoreML/releases/tag/lama-5ed76e3",
+    "github_backup_repo_commit": "2e88b1249575b45cf33603cfa8b7e1db733ec54e",
+    "archive_bytes": 196249535,
+    "archive_sha256": "a9770746e299a643aa754cde9985ddbcb2be02593a48d092481c7ec33d963b90",
+    "files": {
+      "LaMa.mlpackage/Manifest.json": {
+        "bytes": 617,
+        "sha256": "c814fff3cedf827c044094545ef80b0280b6cb8dd0e5c0bcf69fd31921191e58"
+      },
+      "LaMa.mlpackage/Data/com.apple.CoreML/model.mlmodel": {
+        "bytes": 1101809,
+        "sha256": "06a100ef99e0fd16326a3a8c4a687d13f7b26f544ea906a75338932d8554f953"
+      },
+      "LaMa.mlpackage/Data/com.apple.CoreML/weights/weight.bin": {
+        "bytes": 215544960,
+        "sha256": "d0541f6044a94cd4982bfdac074fc1ccfe11d8f1f590c299d6b5071b501fc184"
+      }
+    },
+    "license": "Apache-2.0",
+    "interface": {
+      "specificationVersion": 6,
+      "format": "MLProgram",
+      "inputs": {
+        "image": "RGB image, 800 x 800",
+        "mask": "Grayscale image, 800 x 800; white marks pixels to synthesize"
+      },
+      "output": "RGB image, 800 x 800, feature name output",
+      "computeUnits": "all",
+      "minimumIOS": "17.0"
+    }
+  }
+}
