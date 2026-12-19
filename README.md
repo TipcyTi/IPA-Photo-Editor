@@ -137,12 +137,12 @@ bash Scripts/build_ipa.sh
 
 ## 验证记录
 
-2026-12-19 的完整验证在 GitHub 提供的 `macos-15` Runner 上完成（最终发布运行见 [Releases](https://github.com/TipcyTi/IPA-Photo-Editor/releases)；验证提交 `be55b4ed` 的 [Actions run 50502745983](https://github.com/TipcyTi/IPA-Photo-Editor/actions/runs/50502745983)）：Xcode 16.4（16F6）、Swift 6.1.2、iPhone 16 Pro / iOS 18.5 Simulator。
+2026-12-19 的最终验证在 GitHub 提供的 `macos-15` Runner 上完成：发布标签 `v1.0.0`、提交 `46885d4d` 的 [Actions run 50504835793](https://github.com/TipcyTi/IPA-Photo-Editor/actions/runs/50504835793) 全部步骤成功。环境为 Xcode 16.4（16F6）、Swift 6.1.2、iPhone 16 Pro / iOS 18.5 Simulator；[v1.0.0 Release](https://github.com/TipcyTi/IPA-Photo-Editor/releases/tag/v1.0.0) 由该工作流自动发布。
 
 - **22 个单元与集成测试全部通过。** 覆盖笔迹几何、归一化坐标方向、方形上下文裁切、BGRA/单通道像素缓冲、只写回涂抹像素、抗锯齿 alpha、无损 PNG 往返、历史分支与重放。
-- **真实 Core ML 推理通过。** `LaMa.mlmodelc` 从测试宿主 App 的包内加载，800×800 输出有效；本次 CI 模拟器上推理约 **18.55 秒**。1807 个完全覆盖像素中 1782 个被模型改写，蒙版外像素逐字节等于原图。
-- **真实 App 的浅色与深色 UI 流程均通过。** 两个端到端 XCUITest 分别用时 49.96 秒和 48.38 秒。脚本用 `simctl ui … appearance` 切换 Simulator 的真实系统外观；App 随后启动，注入测试照片，多次自由拖动，点“修补”，等待真模型完成，切换原图/结果，再点保存并处理系统相册权限。截图见[界面](#界面)。
-- **最终包验证通过。** `Mend-unsigned.ipa` 为 arm64、196,663,909 字节；内含编译后的 `LaMa.mlmodelc`（约 207 MiB）、Apache-2.0 许可、隐私清单；`codesign` 确认**没有代码签名**，无描述文件、无证书。SHA-256：`f87fed5750d9d2bb2e65b10586dd8d8d0e67ed88b5a9445dd2bd02e68d905159`。
+- **真实 Core ML 推理通过。** `LaMa.mlmodelc` 从测试宿主 App 的包内加载，800×800 输出有效；本次 CI 模拟器上推理约 **19.90 秒**。1807 个完全覆盖像素中 1782 个被模型改写，蒙版外像素逐字节等于原图。
+- **真实 App 的浅色与深色 UI 流程均通过。** 两个端到端 XCUITest 分别用时 48.53 秒和 45.99 秒。脚本用 `simctl ui … appearance` 切换 Simulator 的真实系统外观；App 随后启动，注入测试照片，多次自由拖动，点“修补”，等待真模型完成，切换原图/结果，再点保存并处理系统相册权限。截图见[界面](#界面)。
+- **最终包验证通过。** `Mend-unsigned.ipa` 为 arm64、196,663,909 字节；内含编译后的 `LaMa.mlmodelc`（约 207 MiB）、Apache-2.0 许可、隐私清单；`codesign` 确认**没有代码签名**，无描述文件、无证书。SHA-256：`e9ff33df41907de5341badf56f1bfa621c1f046b27f2acc85a8f1b523dbbd9ab`。
 
 构建日志、实际截图和最终发版记录见 [GitHub Actions](https://github.com/TipcyTi/IPA-Photo-Editor/actions) 与 [Releases](https://github.com/TipcyTi/IPA-Photo-Editor/releases)。验证环境是官方托管 macOS Runner 上的 iPhone 模拟器；没有物理 iPhone 可用于本次真机安装测试，因此这里不把它描述为已做真机测试。
 
