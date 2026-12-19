@@ -42,6 +42,9 @@ final class Inpainter: @unchecked Sendable {
         do {
             prediction = try loadedModel().prediction(from: input)
         } catch {
+            #if DEBUG
+            print("MEND_LAMA_INFERENCE_ERROR=\(error)")
+            #endif
             throw InpaintError.predictionFailed
         }
         guard let output = prediction.featureValue(for: "output")?.imageBufferValue else {
@@ -54,4 +57,3 @@ final class Inpainter: @unchecked Sendable {
         return InpaintEdit(patch: patch, region: plan.region, strokes: strokes)
     }
 }
-

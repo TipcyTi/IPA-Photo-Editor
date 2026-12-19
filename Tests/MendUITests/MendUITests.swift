@@ -1,62 +1,81 @@
 import XCTest
 
 final class MendUITests: XCTestCase {
+    private struct ShotNames {
+        let home, editor, masked, result, original, saved: String
+    }
+
     override func setUpWithError() throws {
         continueAfterFailure = false
-        XCUIDevice.shared.appearance = .light
     }
 
-    override func tearDownWithError() throws {
-        XCUIDevice.shared.appearance = .light
-    }
-
-    func testMonochromeAppearanceAndLocalRepair() throws {
+    /// Run by Scripts/run_ui_tests.sh after `simctl ui <udid> appearance light`.
+    func testLightFlowAndSave() throws {
         let app = XCUIApplication()
-
-        // 1. Home, light.
         app.launch()
-        let choose = anyElement(app, "choosePhoto")
-        XCTAssertTrue(choose.waitForExistence(timeout: 20), "Home artwork did not appear")
+        XCTAssertTrue(anyElement(app, "choosePhoto").waitForExistence(timeout: 20))
         snapshot(app, "01-home-light")
         app.terminate()
 
-        // 2. Home, dark.
-        XCUIDevice.shared.appearance = .dark
+        registerPhotoPermissionMonitor()
+        try runRepairFlow(
+            app: app,
+            names: ShotNames(
+                home: "",
+                editor: "02-editor-light",
+                masked: "03-freehand-mask-light",
+                result: "04-result-light",
+                original: "05-original-light",
+                saved: "06-saved-light"
+            ),
+            attemptsSave: true
+        )
+    }
+
+    /// Run by Scripts/run_ui_tests.sh after `simctl ui <udid> appearance dark`.
+    /// The Simulator's system appearance changes the app's traits at launch;
+    /// no production code forces a color scheme.
+    func testDarkAppearanceAndLocalRepair() throws {
+        let app = XCUIApplication()
         app.launch()
         XCTAssertTrue(anyElement(app, "choosePhoto").waitForExistence(timeout: 20))
-        snapshot(app, "02-home-dark")
+        snapshot(app, "07-home-dark")
         app.terminate()
 
-        // 3. Editor with a simulator-only fixture supplied by the test runner.
-        XCUIDevice.shared.appearance = .light
+        registerPhotoPermissionMonitor()
+        try runRepairFlow(
+            app: app,
+            names: ShotNames(
+                home: "",
+                editor: "08-editor-dark",
+                masked: "09-freehand-mask-dark",
+                result: "10-result-dark",
+                original: "11-original-dark",
+                saved: "12-saved-dark"
+            ),
+            attemptsSave: true
+        )
+    }
+
+    private func runRepairFlow(app: XCUIApplication, names: ShotNames, attemptsSave: Bool) throws {
         app.launchEnvironment["MEND_FIXTURE_IMAGE_BASE64"] = try fixtureBase64()
         app.launch()
 
         let canvas = anyElement(app, "maskCanvas")
         XCTAssertTrue(canvas.waitForExistence(timeout: 25), "Fixture did not open in the editor")
-        snapshot(app, "03-editor-light")
+        snapshot(app, names.editor)
 
-        // Freehand traces over the background person at the upper-left. The
-        // brush radius is added by the app around each sampled path point.
-        drag(canvas, from: CGVector(dx: 0.077, dy: 0.115), to: CGVector(dx: 0.085, dy: 0.565))
-        drag(canvas, from: CGVector(dx: 0.121, dy: 0.145), to: CGVector(dx: 0.126, dy: 0.55))
-        snapshot(app, "04-freehand-mask-light")
+        // Freehand traces over the background person. The app sweeps a round
+        // brush along the sampled pointer path; no shape tool is involved.
+        // The outer two traces include the bag at the left edge and the arm.
+        drag(canvas, from: CGVector(dx: 0.078, dy: 0.105), to: CGVector(dx: 0.083, dy: 0.58))
+        drag(canvas, from: CGVector(dx: 0.123, dy: 0.125), to: CGVector(dx: 0.126, dy: 0.565))
+        drag(canvas, from: CGVector(dx: 0.022, dy: 0.18), to: CGVector(dx: 0.024, dy: 0.385))
+        drag(canvas, from: CGVector(dx: 0.155, dy: 0.18), to: CGVector(dx: 0.158, dy: 0.385))
+        snapshot(app, names.masked)
 
         let repair = anyElement(app, "repairButton")
         XCTAssertTrue(repair.isEnabled, "Painting should enable repair")
-        addUIInterruptionMonitor(withDescription: "Allow adding edited photos") { alert in
-            let allow = alert.buttons["Allow"]
-            if allow.exists {
-                allow.tap()
-                return true
-            }
-            let chineseAllow = alert.buttons["允许"]
-            if chineseAllow.exists {
-                chineseAllow.tap()
-                return true
-            }
-            return false
-        }
         repair.tap()
 
         let save = anyElement(app, "saveButton")
@@ -70,25 +89,21 @@ final class MendUITests: XCTestCase {
             "LaMa did not produce a savable result within three minutes"
         )
         XCTAssertTrue(anyElement(app, "compareOriginal").waitForExistence(timeout: 10))
-        snapshot(app, "05-result-light")
+        snapshot(app, names.result)
 
-        // 4. The live result follows system appearance with no relaunch.
-        XCUIDevice.shared.appearance = .dark
-        sleep(1)
-        snapshot(app, "06-result-dark")
-
+        // Compare is a live state toggle, not a saved duplicate.
         anyElement(app, "compareOriginal").tap()
         sleep(1)
-        snapshot(app, "07-original-dark")
+        snapshot(app, names.original)
         anyElement(app, "compareResult").tap()
         sleep(1)
+        XCTAssertTrue(save.isEnabled)
 
-        // 5. Save losslessly to Photos; permission is granted once via the
-        // system alert. A successful write flips the save glyph to a check.
+        guard attemptsSave else { return }
         save.tap()
         let springboard = XCUIApplication(bundleIdentifier: "com.apple.springboard")
         let permission = springboard.alerts.firstMatch
-        if permission.waitForExistence(timeout: 6) {
+        if permission.waitForExistence(timeout: 3) {
             let preferred = ["Allow", "允许", "OK", "好"]
             var tapped = false
             for title in preferred where permission.buttons[title].exists {
@@ -109,7 +124,17 @@ final class MendUITests: XCTestCase {
             .completed,
             "Saving the edited image to Photos did not complete"
         )
-        snapshot(app, "08-saved-dark")
+        snapshot(app, names.saved)
+    }
+
+    private func registerPhotoPermissionMonitor() {
+        addUIInterruptionMonitor(withDescription: "Allow adding edited photos") { alert in
+            for title in ["Allow", "允许"] where alert.buttons[title].exists {
+                alert.buttons[title].tap()
+                return true
+            }
+            return false
+        }
     }
 
     private func anyElement(_ app: XCUIApplication, _ identifier: String) -> XCUIElement {
@@ -117,6 +142,7 @@ final class MendUITests: XCTestCase {
     }
 
     private func snapshot(_ app: XCUIApplication, _ name: String) {
+        guard !name.isEmpty else { return }
         let attachment = XCTAttachment(screenshot: app.screenshot())
         attachment.name = name
         attachment.lifetime = .keepAlways
@@ -135,4 +161,3 @@ final class MendUITests: XCTestCase {
         return try Data(contentsOf: url).base64EncodedString()
     }
 }
-

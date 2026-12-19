@@ -68,7 +68,9 @@ struct EditorView: View {
     }
 
     private var topBar: some View {
-        HStack(spacing: 0) {
+        let importing = editor.isImporting
+        let editing = editor.canEdit
+        return HStack(spacing: 0) {
             ToolButton(
                 systemName: "xmark",
                 label: "关闭",
@@ -105,20 +107,20 @@ struct EditorView: View {
                 ZStack {
                     Circle().fill(Theme.field)
                     Circle().stroke(Theme.hairline, lineWidth: 0.7)
-                    if editor.isImporting {
+                    if importing {
                         ProgressView()
                             .controlSize(.small)
                             .tint(Theme.ink)
                     } else {
                         Image(systemName: "photo.badge.plus")
                             .font(.system(size: 15.5, weight: .medium))
-                            .foregroundStyle(editor.canEdit ? Theme.ink : Theme.muted.opacity(0.42))
+                            .foregroundStyle(editing ? Theme.ink : Theme.muted.opacity(0.42))
                     }
                 }
                 .frame(width: 46, height: 46)
             }
             .buttonStyle(PressScaleButtonStyle())
-            .disabled(!editor.canEdit)
+            .disabled(!editing)
             .accessibilityLabel("更换照片")
             .accessibilityIdentifier("replacePhoto")
         }
@@ -255,4 +257,3 @@ struct EditorView: View {
         }
     }
 }
-

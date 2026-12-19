@@ -7,7 +7,8 @@ struct HomeView: View {
     @State private var pickerItem: PhotosPickerItem?
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 0) {
+        let importing = editor.isImporting
+        return VStack(alignment: .leading, spacing: 0) {
             Text("MEND")
                 .font(.system(size: 19, weight: .heavy))
                 .tracking(4.0)
@@ -25,7 +26,7 @@ struct HomeView: View {
                     preferredItemEncoding: .current
                 ) {
                     VStack(spacing: 25) {
-                        ImportArtwork(isLoading: editor.isImporting)
+                        ImportArtwork(isLoading: importing)
                         Text("选择照片")
                             .font(.system(size: 16, weight: .semibold))
                             .tracking(1.5)
@@ -34,8 +35,8 @@ struct HomeView: View {
                     .contentShape(Rectangle())
                 }
                 .buttonStyle(PressScaleButtonStyle())
-                .disabled(editor.isImporting)
-                .accessibilityLabel(editor.isImporting ? "正在读取照片" : "选择照片")
+                .disabled(importing)
+                .accessibilityLabel(importing ? "正在读取照片" : "选择照片")
                 .accessibilityIdentifier("choosePhoto")
                 Spacer(minLength: 0)
             }
@@ -122,4 +123,3 @@ private struct ImportArtwork: View {
         )
     }
 }
-
