@@ -21,7 +21,9 @@ ARCHS="$(lipo -archs "$APP/Mend")"
 [[ "$ARCHS" == *arm64* ]]
 [[ -d "$APP/LaMa.mlmodelc" ]]
 [[ -f "$APP/PrivacyInfo.xcprivacy" ]]
-[[ -f "$APP/Licenses/LaMa-Apache-2.0.txt" ]]
+[[ -f "$APP/LaMa-Apache-2.0.txt" ]]
+[[ -f "$APP/LaMa-Model-Card.md" ]]
+[[ -f "$APP/LaMa-SHA256SUMS.txt" ]]
 [[ -x "$APP/Mend" ]]
 
 if [[ -e "$APP/_CodeSignature" || -e "$APP/embedded.mobileprovision" || -e "$APP/CodeResources" || -e "$APP/SC_Info" ]]; then
@@ -93,4 +95,3 @@ fi
 } > "$ROOT/dist/BUILD_INFO.txt"
 
 cat "$REPORT"
-
