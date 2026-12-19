@@ -241,11 +241,18 @@ final class EditorViewModel: ObservableObject {
 extension EditorViewModel {
     /// Simulator-only visual test hook. Release builds do not compile this.
     func importFixture(at url: URL) async {
+        guard let data = try? Data(contentsOf: url) else {
+            alert = EditorAlert(title: "无法打开测试照片", message: "Fixture file is missing.")
+            return
+        }
+        await importFixture(data: data)
+    }
+
+    func importFixture(data: Data) async {
         guard !hasDocument, !isImporting else { return }
         isImporting = true
         defer { isImporting = false }
         do {
-            let data = try Data(contentsOf: url)
             let raster = try await Task.detached(priority: .userInitiated) {
                 try ImageCodec.decode(data)
             }.value

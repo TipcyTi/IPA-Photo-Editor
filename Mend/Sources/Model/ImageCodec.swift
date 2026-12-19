@@ -36,8 +36,7 @@ enum ImageCodec {
             kCGImageSourceCreateThumbnailFromImageAlways: true,
             kCGImageSourceCreateThumbnailWithTransform: true,
             kCGImageSourceThumbnailMaxPixelSize: maximumPixelSize,
-            kCGImageSourceShouldCacheImmediately: true,
-            kCGImageSourceShouldCacheOriginalImage: false
+            kCGImageSourceShouldCacheImmediately: true
         ]
         guard let image = CGImageSourceCreateThumbnailAtIndex(source, 0, options as CFDictionary),
               image.width > 0, image.height > 0 else {
@@ -60,4 +59,3 @@ enum ImageCodec {
         return output as Data
     }
 }
-

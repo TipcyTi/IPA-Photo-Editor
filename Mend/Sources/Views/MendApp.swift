@@ -31,11 +31,14 @@ struct RootView: View {
         .animation(reduceMotion ? nil : .easeInOut(duration: 0.26), value: editor.hasDocument)
         .task {
             #if DEBUG
-            if let path = ProcessInfo.processInfo.environment["MEND_FIXTURE_IMAGE"], !path.isEmpty {
+            let environment = ProcessInfo.processInfo.environment
+            if let encoded = environment["MEND_FIXTURE_IMAGE_BASE64"],
+               let data = Data(base64Encoded: encoded) {
+                await editor.importFixture(data: data)
+            } else if let path = environment["MEND_FIXTURE_IMAGE"], !path.isEmpty {
                 await editor.importFixture(at: URL(fileURLWithPath: path))
             }
             #endif
         }
     }
 }
-
